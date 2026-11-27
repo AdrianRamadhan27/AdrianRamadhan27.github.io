@@ -50,6 +50,16 @@ const ProjectCard: React.FC<{ index: number } & TProject> = ({
       // The `layout` spring here is separate from the `variants` entrance
       // transition (which keeps its own timing from fadeIn).
       layout
+      // Each card triggers its own reveal instead of inheriting the
+      // section's one-shot whileInView. Inheriting broke on refresh while
+      // scrolled to Projects (browser scroll restoration): the section's
+      // reveal fired (header visible) but the cards never left "hidden",
+      // even when scrolled past. Likely because the cards remount after
+      // the first render -- they start from the bundled constants (no id ->
+      // key "project-N") and get new keys when the Supabase rows arrive.
+      initial="hidden"
+      whileInView="show"
+      viewport={{ once: true, amount: "some" }}
       variants={fadeIn("up", "spring", Math.min(index * 0.15, 1), 0.75)}
       transition={{ layout: { type: "spring", stiffness: 260, damping: 30 } }}
       className="project-card-wrap relative"
